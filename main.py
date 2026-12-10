@@ -25,7 +25,7 @@ def get_windows_system_proxy():
     try:
         import winreg
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
-                             r"Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings")
+                             r"Software\Microsoft\Windows\CurrentVersion\Internet Settings")
         enabled, _ = winreg.QueryValueEx(key, "ProxyEnable")
         server, _ = winreg.QueryValueEx(key, "ProxyServer")
         winreg.CloseKey(key)
