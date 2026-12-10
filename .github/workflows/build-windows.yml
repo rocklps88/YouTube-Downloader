@@ -14,9 +14,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Install dependencies
@@ -24,16 +24,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
       - name: Locate FFmpeg
-        id: ffmpeg
         shell: pwsh
         run: |
           $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
           Copy-Item $ffmpeg ffmpeg.exe
-          "path=ffmpeg.exe" >> $env:GITHUB_OUTPUT
+          if (!(Test-Path ffmpeg.exe)) { throw "FFmpeg executable was not copied." }
       - name: Build executable
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name YouTube-Downloader --add-binary "\${{ steps.ffmpeg.outputs.path }};." main.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name YouTube-Downloader --add-binary "ffmpeg.exe;." main.py
       - name: Package ZIP
         shell: pwsh
         run: |
