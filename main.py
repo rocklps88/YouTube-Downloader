@@ -57,7 +57,7 @@ class DownloaderApp:
         self.root.minsize(660, 540)
         self.messages = queue.Queue()
         self.busy = False
-        self.save_dir = tk.StringVar(value=str(Path.home() / "Downloads"))
+        self.save_dir = tk.StringVar(value="J:/下载文件")
         self.url = tk.StringVar()
         self.proxy_mode = tk.StringVar(value="TUN 模式（不单独设置代理）")
         self.manual_proxy = tk.StringVar()
