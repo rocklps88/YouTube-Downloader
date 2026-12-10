@@ -28,7 +28,8 @@ jobs:
         shell: pwsh
         run: |
           $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
-          "path=$ffmpeg" >> $env:GITHUB_OUTPUT
+          Copy-Item $ffmpeg ffmpeg.exe
+          "path=ffmpeg.exe" >> $env:GITHUB_OUTPUT
       - name: Build executable
         shell: pwsh
         run: |
