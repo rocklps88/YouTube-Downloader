@@ -59,7 +59,7 @@ class DownloaderApp:
         self.busy = False
         self.save_dir = tk.StringVar(value=str(Path.home() / "Downloads"))
         self.url = tk.StringVar()
-        self.proxy_mode = tk.StringVar(value="跟随系统代理")
+        self.proxy_mode = tk.StringVar(value="TUN 模式（不单独设置代理）")
         self.manual_proxy = tk.StringVar()
         self.browser = tk.StringVar(value="不使用浏览器登录")
         self.status = tk.StringVar(value="就绪。粘贴视频链接后，点击“开始下载”。")
@@ -196,6 +196,12 @@ class DownloaderApp:
         }
         if proxy:
             options["proxy"] = proxy
+
+        # Deno 随程序一起打包；yt-dlp 使用它执行 YouTube 所需的 JS challenge。
+        deno = resource_path("deno.exe")
+        if os.path.isfile(deno):
+            os.environ["PATH"] = os.path.dirname(deno) + os.pathsep + os.environ.get("PATH", "")
+
         browser_map = {"Edge": "edge", "Chrome": "chrome", "Firefox": "firefox"}
         if browser_choice in browser_map:
             options["cookiesfrombrowser"] = (browser_map[browser_choice], None, None, None)
@@ -208,9 +214,9 @@ class DownloaderApp:
             error = str(exc)
             low = error.lower()
             if "sign in to confirm" in low or "not a bot" in low:
-                error += "\n\n建议：选择你平时能正常播放 YouTube 的浏览器，并确认该浏览器已登录 YouTube。若仍失败，尝试切换系统代理/TUN。"
+                error += "\n\n这是 YouTube 对下载程序发出的反机器人验证，不代表你电脑上的 YouTube 网页打不开。若视频在浏览器中能正常播放，可在“浏览器登录”中选择该浏览器，并确认已登录 YouTube；如果仍失败，可能是当前代理节点/IP 被 YouTube 限制，可稍后重试或更换节点。"
             elif "cookies" in low or "cookie" in low:
-                error += "\n\n浏览器 Cookie 读取失败时，请完全退出对应浏览器后重试，或换用另一个浏览器。不要把 Cookie 文件发给别人。"
+                error += "\n\n这是浏览器登录 Cookie 读取错误，与网络代理设置不同。请确认选择了正确的浏览器，并完全退出该浏览器后重试。不要把 Cookie 文件发给别人。"
             elif "403" in low or "forbidden" in low:
                 error += "\n\n这可能是视频 CDN 拒绝当前网络出口。可尝试切换 Clash Verge 节点，或在系统代理与 TUN 模式之间切换。"
             elif "proxy" in low or "tunnel" in low:
